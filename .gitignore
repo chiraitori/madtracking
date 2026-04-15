@@ -1,0 +1,8 @@
+node_modules/
+.env
+data/state.json
+data/config.json
+.playwright-mcp/
+spx-network.txt
+spx-track1.yml
+spx-track2.yml

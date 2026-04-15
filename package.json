@@ -1,0 +1,15 @@
+{
+  "name": "spxbottracking",
+  "version": "1.0.0",
+  "description": "Discord bot theo doi don hang SPX bang Playwright",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.26.2",
+    "dotenv": "^16.4.5",
+    "mongodb": "^6.18.0"
+  }
+}
