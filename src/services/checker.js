@@ -3,7 +3,7 @@ const { readConfig, readState, writeState } = require('./storage');
 const {
   fetchTracking,
   buildFingerprint,
-  formatTrackingMessage,
+  buildTrackingEmbed,
 } = require('./tracking');
 const { getTargetChannel } = require('./discordChannel');
 
@@ -36,9 +36,11 @@ async function checkAndNotify(client) {
       const firstSeen = !state[code];
 
       if (channel && firstSeen && APP_CONFIG.sendInitialStatus) {
-        await channel.send(formatTrackingMessage('SPX init status', tracking));
+        const embed = buildTrackingEmbed(`SPX Khởi Tạo: ${code}`, tracking, '#00B0FF');
+        await channel.send({ embeds: [embed] });
       } else if (channel && !firstSeen && oldFingerprint !== newFingerprint) {
-        await channel.send(formatTrackingMessage('SPX status changed', tracking));
+        const embed = buildTrackingEmbed(`Cập nhật SPX: ${code}`, tracking, '#EE4D2D');
+        await channel.send({ embeds: [embed] });
       }
 
       state[code] = {

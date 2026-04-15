@@ -1,3 +1,4 @@
+const { EmbedBuilder } = require('discord.js');
 const { APP_CONFIG, SPX_TRACKING_API } = require('../appConfig');
 
 function normalizeTrackingCode(value) {
@@ -66,32 +67,27 @@ async function fetchTracking(code) {
   };
 }
 
-function formatShortTrackingStatus(tracking) {
+function buildTrackingEmbed(title, tracking, color = '#EE4D2D') {
   const latest = tracking.latest || {};
-  return [
-    `${tracking.inputCode}`,
-    `- ${(latest.description || 'Khong ro').trim()}`,
-    `(${formatTime(latest.actual_time)})`,
-  ].join(' ');
-}
+  const description = (latest.description || 'Không rõ trạng thái').trim();
 
-function formatTrackingMessage(title, tracking) {
-  const latest = tracking.latest || {};
-  const description = (latest.description || 'Khong ro trang thai').trim();
+  const embed = new EmbedBuilder()
+    .setTitle(`📦 ${title}`)
+    .setURL(`https://spx.vn/track?${tracking.inputCode}`)
+    .setColor(color)
+    .addFields(
+      { name: 'Mã vận đơn', value: `\`${tracking.slsTn}\``, inline: true },
+      { name: 'Trạng thái', value: `**${description}**`, inline: false },
+      { name: 'Thời gian', value: `🕒 ${formatTime(latest.actual_time)}`, inline: true },
+      { name: 'Cột mốc', value: latest.milestone_name || 'N/A', inline: true }
+    )
+    .setTimestamp();
 
-  return [
-    title,
-    `Ma theo doi: ${tracking.inputCode}`,
-    `SLS TN: ${tracking.slsTn}`,
-    `Trang thai: ${description}`,
-    `Milestone: ${latest.milestone_name || 'N/A'}`,
-    `Tracking code: ${latest.tracking_code || 'N/A'}`,
-    `Thoi gian: ${formatTime(latest.actual_time)}`,
-    tracking.clientOrderId ? `Client order ID: ${tracking.clientOrderId}` : null,
-    `Chi tiet: https://spx.vn/track?${tracking.inputCode}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
+  if (tracking.clientOrderId) {
+    embed.addFields({ name: 'Mã đơn hàng', value: `\`${tracking.clientOrderId}\``, inline: true });
+  }
+
+  return embed;
 }
 
 module.exports = {
@@ -99,6 +95,5 @@ module.exports = {
   isValidTrackingCode,
   buildFingerprint,
   fetchTracking,
-  formatShortTrackingStatus,
-  formatTrackingMessage,
+  buildTrackingEmbed,
 };

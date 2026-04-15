@@ -3,7 +3,7 @@ const { readConfig } = require('../services/storage');
 const {
   normalizeTrackingCode,
   fetchTracking,
-  formatShortTrackingStatus,
+  buildTrackingEmbed,
 } = require('../services/tracking');
 
 const data = {
@@ -34,17 +34,30 @@ async function execute(interaction) {
   }
 
   const results = [];
+  const embeds = [];
+  
   for (const code of codes) {
     try {
       const tracking = await fetchTracking(code);
-      results.push(formatShortTrackingStatus(tracking));
+      const embed = buildTrackingEmbed(`Trạng thái SPX: ${code}`, tracking, '#00B0FF');
+      
+      if (embeds.length < 10) {
+        embeds.push(embed);
+      } else {
+        results.push(`*(Bỏ qua hiển thị cho mã ${code} vì quá giới hạn 10 embeds)*`);
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
-      results.push(`${code} - Loi: ${message}`);
+      results.push(`**${code}** - Lỗi: ${message}`);
     }
   }
 
-  await interaction.editReply(results.join('\n'));
+  const replyOpts = {};
+  if (embeds.length > 0) replyOpts.embeds = embeds;
+  if (results.length > 0) replyOpts.content = results.join('\n');
+  if (!replyOpts.embeds && !replyOpts.content) replyOpts.content = 'Không có dữ liệu.';
+
+  await interaction.editReply(replyOpts);
 }
 
 module.exports = {
