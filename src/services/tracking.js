@@ -12,6 +12,7 @@ function isValidTrackingCode(value) {
 function formatTime(unixSeconds) {
   if (!unixSeconds) return 'unknown';
   return new Date(unixSeconds * 1000).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
     hour12: false,
   });
 }
